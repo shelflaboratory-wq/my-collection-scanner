@@ -8,14 +8,20 @@
 </head>
 <body>
   <h1>MY COLLECTION</h1>
-  <p>バーコード読み取りテスト</p>
+  <p>CDのバーコードを読み取ってください。</p>
 
   <button id="start">カメラを起動</button>
   <button id="stop">カメラを停止</button>
 
   <p id="message">待機中</p>
-  <video id="video" autoplay muted playsinline
-    style="width:100%;max-width:400px;"></video>
+
+  <video
+    id="video"
+    autoplay
+    muted
+    playsinline
+    style="width:100%; max-width:400px;">
+  </video>
 
   <script type="module">
     import {
@@ -23,10 +29,16 @@
     } from "https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm";
 
     const reader = new BrowserMultiFormatReader();
+
     let controls = null;
+    let isReading = false;
+
+    const message = document.getElementById("message");
 
     document.getElementById("start").onclick = async () => {
-      const message = document.getElementById("message");
+      if (isReading) return;
+
+      isReading = true;
       message.textContent = "カメラを起動しています...";
 
       try {
@@ -34,46 +46,46 @@
           undefined,
           "video",
           (result) => {
+            if (!result || !isReading) return;
 
-            if (result) {
-  const barcode = result.getText();
+            const barcode = result.getText();
 
-  message.textContent = "登録画面へ移動します...";
+            isReading = false;
+            controls?.stop();
+            controls = null;
 
-  controls?.stop();
-  controls = null;
+            message.textContent =
+              "読み取り成功：" + barcode +
+              " / 登録画面へ移動します...";
 
-  const appUrl =
-    "https://script.google.com/macros/s/AKfycbyOL3CISxPgy07YCQWdRRzsI5SCN5RJB9YN50j9i84ZB7zdtTVvzWTyUy7B13o_Uwo/exec";
+            const appUrl =
+              "https://script.google.com/macros/s/AKfycbyOL3CISxPgy07YCQWdRRzsI5SCN5RJB9YN50j9i84ZB7zdtTVvzWTyUy7B13o_Uwo/exec";
 
-  window.location.href =
-    appUrl + "?barcode=" + encodeURIComponent(barcode);
-}if (result) {
-  const barcode = result.getText();
-
-  message.textContent = "登録画面へ移動します...";
-
-  controls?.stop();
-  controls = null;
-
-  const appUrl =
-    "https://script.google.com/macros/s/AKfycbyOL3CISxPgy07YCQWdRRzsI5SCN5RJB9YN50j9i84ZB7zdtTVvzWTyUy7B13o_Uwo/exec";
-
-  window.location.href =
-    appUrl + "?barcode=" + encodeURIComponent(barcode);
-}
+            window.location.href =
+              appUrl + "?barcode=" +
+              encodeURIComponent(barcode);
           }
         );
-        message.textContent = "バーコードを映してください。";
+
+        message.textContent =
+          "バーコードをカメラに映してください。";
+
       } catch (error) {
-        message.textContent = "エラー：" + error.message;
+        isReading = false;
+        message.textContent =
+          "カメラエラー：" + error.message;
       }
     };
 
     document.getElementById("stop").onclick = () => {
-      controls?.stop();
-      controls = null;
-      document.getElementById("message").textContent = "停止しました";
+      isReading = false;
+
+      if (controls) {
+        controls.stop();
+        controls = null;
+      }
+
+      message.textContent = "カメラを停止しました。";
     };
   </script>
 </body>
