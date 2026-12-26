@@ -34,12 +34,34 @@
           undefined,
           "video",
           (result) => {
+
             if (result) {
-              message.textContent =
-                "読み取り成功：" + result.getText();
-              controls?.stop();
-              controls = null;
-            }
+  const barcode = result.getText();
+
+  message.textContent = "登録画面へ移動します...";
+
+  controls?.stop();
+  controls = null;
+
+  const appUrl =
+    "https://script.google.com/macros/s/AKfycbyOL3CISxPgy07YCQWdRRzsI5SCN5RJB9YN50j9i84ZB7zdtTVvzWTyUy7B13o_Uwo/exec";
+
+  window.location.href =
+    appUrl + "?barcode=" + encodeURIComponent(barcode);
+}if (result) {
+  const barcode = result.getText();
+
+  message.textContent = "登録画面へ移動します...";
+
+  controls?.stop();
+  controls = null;
+
+  const appUrl =
+    "https://script.google.com/macros/s/AKfycbyOL3CISxPgy07YCQWdRRzsI5SCN5RJB9YN50j9i84ZB7zdtTVvzWTyUy7B13o_Uwo/exec";
+
+  window.location.href =
+    appUrl + "?barcode=" + encodeURIComponent(barcode);
+}
           }
         );
         message.textContent = "バーコードを映してください。";
