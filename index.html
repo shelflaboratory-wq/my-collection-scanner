@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MY COLLECTION SCANNER</title>
+</head>
+<body>
+  <h1>MY COLLECTION</h1>
+  <p>バーコード読み取りテスト</p>
+
+  <button id="start">カメラを起動</button>
+  <button id="stop">カメラを停止</button>
+
+  <p id="message">待機中</p>
+  <video id="video" autoplay muted playsinline
+    style="width:100%;max-width:400px;"></video>
+
+  <script type="module">
+    import {
+      BrowserMultiFormatReader
+    } from "https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm";
+
+    const reader = new BrowserMultiFormatReader();
+    let controls = null;
+
+    document.getElementById("start").onclick = async () => {
+      const message = document.getElementById("message");
+      message.textContent = "カメラを起動しています...";
+
+      try {
+        controls = await reader.decodeFromVideoDevice(
+          undefined,
+          "video",
+          (result) => {
+            if (result) {
+              message.textContent =
+                "読み取り成功：" + result.getText();
+              controls?.stop();
+              controls = null;
+            }
+          }
+        );
+        message.textContent = "バーコードを映してください。";
+      } catch (error) {
+        message.textContent = "エラー：" + error.message;
+      }
+    };
+
+    document.getElementById("stop").onclick = () => {
+      controls?.stop();
+      controls = null;
+      document.getElementById("message").textContent = "停止しました";
+    };
+  </script>
+</body>
+</html>
